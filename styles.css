@@ -1,0 +1,583 @@
+/* ==========================================================================
+   EVANGELION MILITARY CLOCK — PIXEL-LOCKED HOMOGRAPHY REPLICA
+   Uses exact closed-form matrix3d() derived from the reference image's
+   vanishing point (-3770, 562.5) and sampled hex palette.
+   ========================================================================== */
+
+:root {
+  --bg: #000000;
+  --font-display: 'Barlow Semi Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-condensed: 'Barlow Condensed', 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --font-jp: 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+
+  /* Exact pixel-sampled Image 2 (AMBER) palette */
+  --frame-url: url(#amberFrameGrad);
+  --accent: #FFCC01;
+  --accent-bright: #FFE04D;
+  --hazard: #F34F58;
+  --rivet-outer: #6EF8CE;
+  --rivet-inner: #111111;
+  --rivet-tray: #6EF8CE;
+  --racing-fill: #F54E56;
+  --racing-text: #FFFFFF;
+  --btn-stroke: #FFCC01;
+}
+
+html[data-theme="red"] {
+  /* Exact pixel-sampled Image 1 (RED) palette */
+  --frame-url: url(#redFrameGrad);
+  --accent: #B71D1F;
+  --accent-bright: #E2383A;
+  --hazard: #C44A47;
+  --rivet-outer: #B71D1F;
+  --rivet-inner: #160404;
+  --rivet-tray: #8F1E20;
+  --racing-fill: #C44A49;
+  --racing-text: #FFFFFF;
+  --btn-stroke: #B71D1F;
+}
+
+html[data-mode="slow"] .active-digits {
+  opacity: 0.72;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--accent);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  overflow: hidden;
+}
+
+/* Logical 1600x900 container uniformly scaled by JS to preserve exact 16:9 homography */
+.virtual-frame {
+  position: relative;
+  width: 1600px;
+  height: 900px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: #000000;
+  transform-origin: center center;
+}
+
+/* Exact closed-form homography mapping flat (0,0)-(1600,830) onto reference corners:
+   (0,0)->(201.6,126.88), (1600,0)->(1600,-13.55), (1600,830)->(1600,939.26), (0,830)->(201.6,791.04) */
+.panel-plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1600px;
+  height: 830px;
+  transform-origin: 0 0;
+  transform: matrix3d(0.57105373, -0.08520364, 0, -0.00018934, 0, 0.80019277, 0, 0, 0, 0, 1, 0, 201.6, 126.88, 0, 1);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Full-bleed 2D mode matching eva-screensaver/screen.nw/normal.html & red.html:
+   edge-to-edge 16:9 panel with pure black top rivet strip and exact SVG digits. */
+html[data-view="2d"] .panel-plane,
+html[data-view="flat"] .panel-plane {
+  transform: matrix3d(1, 0, 0, 0, 0, 1.03926097, 0, 0, 0, 0, 1, 0, 0, 37.4134, 0, 1);
+}
+
+.eva-svg {
+  position: absolute;
+  top: -36px;
+  left: 0;
+  width: 1600px;
+  height: 866px;
+  display: block;
+  overflow: visible;
+}
+
+/* ==========================================================================
+   CRISP FLAT ANIME VECTOR THEME BINDINGS
+   ========================================================================== */
+.chassis-surface {
+  fill: var(--frame-url);
+}
+
+.display-outline,
+.box-border {
+  stroke: var(--accent);
+}
+
+.accent-stroke-fill {
+  fill: var(--accent);
+}
+
+.hazard-stripe-fill {
+  fill: var(--hazard);
+}
+
+.rivet-outer {
+  fill: var(--rivet-outer);
+}
+
+.rivet-inner {
+  fill: var(--rivet-inner);
+}
+
+.rivet-tray {
+  fill: var(--rivet-tray);
+}
+
+.rivet-accent {
+  fill: var(--rivet-outer);
+}
+
+/* ==========================================================================
+   TYPOGRAPHY INSIDE SVG
+   ========================================================================== */
+.ui-text {
+  fill: var(--accent);
+}
+
+.jp-header {
+  font-family: var(--font-jp);
+  font-size: 46px;
+  font-weight: 700;
+}
+
+.en-header {
+  font-family: var(--font-display);
+  font-size: 70px;
+  font-weight: 700;
+}
+
+.date-badge-bg {
+  fill: #000000;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.date-badge {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  letter-spacing: 0.08em;
+}
+
+.internal-jp {
+  font-family: var(--font-jp);
+  font-size: 56px;
+  font-weight: 900;
+}
+
+.internal-en {
+  font-family: var(--font-condensed);
+  font-size: 48px;
+  font-weight: 700;
+}
+
+.energy-jp {
+  font-family: var(--font-jp);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.energy-en {
+  font-family: var(--font-condensed);
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.paused-badge {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  fill: var(--racing-fill);
+}
+
+/* ==========================================================================
+   APPLIYA-STYLE "EMERGENCY" COUNTDOWN ALERT ELEMENTS
+   ========================================================================== */
+.emergency-badge-bg {
+  fill: #e02026;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.emergency-badge-en {
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  fill: #ffffff;
+}
+
+.emergency-badge-jp {
+  font-family: var(--font-jp);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  fill: #ffffff;
+}
+
+.timer-status-bg {
+  fill: #000000;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+
+.timer-status-text {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  letter-spacing: 0.1em;
+}
+
+/* Full-viewport Appliya emergency flash edges & crimson vignette */
+.emergency-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+html[data-emergency="true"] .emergency-overlay {
+  opacity: 1;
+}
+
+.emergency-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 110px rgba(224, 32, 38, 0.55);
+  animation: emergencyPulse 1s ease-in-out infinite;
+}
+
+.emergency-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #e02026 0px,
+    #e02026 16px,
+    #000000 16px,
+    #000000 32px
+  );
+  background-size: 45.2548px 100%;
+  animation: emergencyTape 0.6s linear infinite;
+}
+
+.emergency-edge-top {
+  top: 0;
+}
+
+.emergency-edge-bottom {
+  bottom: 0;
+}
+
+@keyframes emergencyTape {
+  from { background-position: 0 0; }
+  to   { background-position: 45.2548px 0; }
+}
+
+@keyframes emergencyPulse {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+
+@keyframes emergencyFlashHard {
+  0%, 49%  { opacity: 1; }
+  50%, 100% { opacity: 0.35; }
+}
+
+@keyframes emergencyBadgeFlip {
+  0%, 49% {
+    fill: #e02026;
+    stroke: #ffffff;
+  }
+  50%, 100% {
+    fill: #000000;
+    stroke: #ff2c34;
+  }
+}
+
+@keyframes emergencyBadgeTextFlip {
+  0%, 49%  { fill: #ffffff; }
+  50%, 100% { fill: #ff2c34; }
+}
+
+html[data-emergency="true"] .emergency-badge-bg {
+  animation: emergencyBadgeFlip 0.65s steps(1, end) infinite;
+}
+
+html[data-emergency="true"] .emergency-badge-en,
+html[data-emergency="true"] .emergency-badge-jp {
+  animation: emergencyBadgeTextFlip 0.65s steps(1, end) infinite;
+}
+
+html[data-expired="true"] .active-digits {
+  animation: emergencyFlashHard 0.5s steps(1, end) infinite;
+}
+
+html[data-emergency="true"] .hazard-rect {
+  animation: hazardSlide 0.48s linear infinite;
+}
+
+html[data-emergency="true"] .active-digits {
+  filter: drop-shadow(0 0 10px rgba(224, 32, 38, 0.65));
+}
+
+/* ==========================================================================
+   7-SEGMENT DIGITS (pure flat sharp vector fill)
+   ========================================================================== */
+.active-digits .seg,
+.active-digits .colon-dot {
+  fill: var(--accent);
+}
+
+.colon-pulse-off .colon-dot {
+  opacity: 0.14;
+}
+
+/* Exact horizontal repeat period of 34px pattern rotated 42°:
+   34 / cos(42°) = 45.75182px — completely seamless with zero snap or gap. */
+@keyframes hazardSlide {
+  from { transform: translateX(0px); }
+  to   { transform: translateX(45.75182px); }
+}
+
+html[data-mode="racing"] .hazard-rect {
+  animation: hazardSlide 0.9s linear infinite;
+}
+
+html[data-mode="racing"] .active-digits {
+  filter: drop-shadow(0 0 8px rgba(245, 78, 86, 0.5));
+}
+
+@keyframes stopBlink {
+  0%, 55%   { opacity: 1; }
+  56%, 100% { opacity: 0.25; }
+}
+
+html[data-mode="stop"] #btnStop .eva-btn-bg {
+  stroke: var(--racing-fill);
+  stroke-width: 3.4;
+}
+
+html[data-mode="stop"] #btnStop .eva-btn-strip {
+  fill: var(--racing-fill);
+  animation: stopBlink 1.1s steps(1, end) infinite;
+}
+
+html[data-mode="stop"] #btnStop .btn-jp {
+  fill: #ffffff;
+}
+
+html[data-mode="stop"] #pausedBadge {
+  animation: stopBlink 1.1s steps(1, end) infinite;
+}
+
+/* ==========================================================================
+   BOTTOM 4 CONTROL BUTTONS
+   ========================================================================== */
+.eva-btn {
+  cursor: pointer;
+  outline: none;
+}
+
+.eva-btn-bg {
+  fill: #000000;
+  stroke: var(--btn-stroke);
+  stroke-width: 3;
+}
+
+.eva-btn-strip {
+  fill: transparent;
+}
+
+.btn-en {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.btn-jp {
+  font-family: var(--font-jp);
+  font-size: 16.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.racing-strip {
+  fill: var(--racing-fill);
+}
+
+.racing-jp {
+  fill: var(--racing-text);
+}
+
+.eva-btn:hover .eva-btn-bg,
+.eva-btn:focus-visible .eva-btn-bg {
+  stroke: var(--accent-bright);
+}
+
+.eva-btn:hover .btn-en {
+  fill: var(--accent-bright);
+}
+
+html[data-mode="slow"] #btnSlow .eva-btn-strip {
+  fill: var(--accent);
+  opacity: 0.28;
+}
+
+/* ==========================================================================
+   DISCREET FLOATING CONTROL DOCK (invisible at rest)
+   ========================================================================== */
+.hud-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 96vw;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(8, 8, 8, 0.85);
+  border: 1px solid rgba(255, 204, 1, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* Hide timer controls completely when in normal Clock mode */
+html:not([data-app-mode="timer"]) .hud-timer-only {
+  display: none !important;
+}
+
+.hud-timer-input {
+  width: 66px;
+  padding: 4px 6px;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  outline: none;
+}
+
+.hud-timer-input:focus {
+  border-color: var(--accent);
+}
+
+html[data-theme="red"] .hud-dock {
+  border-color: rgba(183, 29, 31, 0.5);
+}
+
+.hud-dock.is-visible,
+.hud-dock:hover,
+.hud-dock:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html.hud-hidden .hud-dock,
+html.hud-hidden .hud-hint {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.hud-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 5px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hud-pill:hover,
+.hud-pill:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+.hud-pill.is-active {
+  color: #000000;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.hud-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 60px;
+  transform: translateX(-50%);
+  z-index: 19;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  white-space: nowrap;
+}
+
+.hud-hint.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-plane,
+  .hazard-rect {
+    transition: none !important;
+    animation: none !important;
+  }
+}
