@@ -67,7 +67,6 @@
   const hudHint = document.getElementById('hudHint');
 
   const btnViewToggle = document.getElementById('btnViewToggle');
-  const btnLabelToggle = document.getElementById('btnLabelToggle');
   const btnBlinkToggle = document.getElementById('btnBlinkToggle');
   const btnTimerMode = document.getElementById('btnTimerMode');
   const timerCustomInput = document.getElementById('timerCustomInput');
@@ -815,16 +814,12 @@
       headerEnText.textContent = 'CURRENT MILITARY TIME:';
       headerEnText.setAttribute('textLength', '792');
       dateBadgeGroup.setAttribute('visibility', 'visible');
-      btnLabelToggle.textContent = '24H LABEL';
-      btnLabelToggle.classList.add('is-active');
     } else {
       headerJpText.textContent = '活動限界まで';
       headerJpText.setAttribute('textLength', '294');
       headerEnText.textContent = 'ACTIVE TIME REMAINING:';
       headerEnText.setAttribute('textLength', '792');
       dateBadgeGroup.setAttribute('visibility', 'hidden');
-      btnLabelToggle.textContent = 'EVA LABEL';
-      btnLabelToggle.classList.remove('is-active');
     }
   }
 
@@ -952,11 +947,6 @@
 
     btnViewToggle.addEventListener('click', () => {
       toggleView();
-      showHudBriefly();
-    });
-
-    btnLabelToggle.addEventListener('click', () => {
-      toggleLabel();
       showHudBriefly();
     });
 
