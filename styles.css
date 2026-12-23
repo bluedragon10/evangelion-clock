@@ -132,12 +132,34 @@ html[data-view="iphone"] .panel-plane {
   transform: translate3d(-135px, 28px, -120px) rotateY(-24deg) rotateX(1.5deg) rotateZ(-1.4deg) scale(0.92, 1.02);
 }
 
-/* Vertical portrait iPhone mode matching the uploaded photo's upright orientation:
-   解除 / DEACTIVATE at top-left, buttons running along the right edge,
-   active timer bar at bottom-left, towering digits centered vertically. */
+/* Vertical portrait iPhone mode matching the uploaded photo's exact edge-to-edge
+   fill & steep angle inside a real iPhone screen (390x844, 430x932, 375x667, etc.)
+   and full top-to-bottom height on desktop. JS computes exact responsive transform. */
+html[data-view="iphone-v"] .stage {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+html[data-view="iphone-v"] .virtual-frame {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  transform: none !important;
+  perspective: 620px;
+  perspective-origin: 50% 50%;
+}
+
 html[data-view="iphone-v"] .panel-plane {
+  top: 50%;
+  left: 50%;
   transform-origin: 50% 50%;
-  transform: translate3d(0px, 78px, -40px) rotate(-90deg) rotateY(-20deg) rotateX(1deg) scale(0.48, 0.64);
+  transition: none;
+}
+
+html[data-view="iphone-v"] .active-digits {
+  transform-origin: 1050px 556px;
+  transform: scale(1.0, 1.09);
 }
 
 html[data-view="iphone"] #internalBox,
@@ -145,8 +167,7 @@ html[data-view="iphone-v"] #internalBox {
   cursor: pointer;
 }
 
-html[data-view="iphone"] .active-digits,
-html[data-view="iphone-v"] .active-digits {
+html[data-view="iphone"] .active-digits {
   transform-origin: 1050px 556px;
   transform: scale(1.0, 1.06);
 }
