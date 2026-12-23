@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow+Semi+Condensed:wght@600;700;800&family=Noto+Sans+JP:wght@500;700;900&family=Share+Tech+Mono&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <main class="stage" id="stage" aria-label="Evangelion Military Time Clock">
@@ -55,6 +55,15 @@
               <stop offset="40%" stop-color="#BC2B2C" />
               <stop offset="75%" stop-color="#A62324" />
               <stop offset="100%" stop-color="#931F20" />
+            </linearGradient>
+
+            <!-- Appliya iPhone mode vibrant hot-orange -> electric-yellow -> lime gradient -->
+            <linearGradient id="iphoneFrameGrad" x1="120" y1="810" x2="1280" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF4A00" />
+              <stop offset="22%" stop-color="#FF8C00" />
+              <stop offset="46%" stop-color="#FFE600" />
+              <stop offset="72%" stop-color="#9DE020" />
+              <stop offset="100%" stop-color="#58B81C" />
             </linearGradient>
 
             <!-- Diagonal hazard stripe pattern inside INTERNAL box (3 full red stripes) -->
@@ -226,6 +235,7 @@
               stroke-width="3.2"
             />
             <text
+              id="internalJpText"
               class="ui-text internal-jp"
               x="1322"
               y="254"
@@ -233,6 +243,7 @@
               lengthAdjust="spacingAndGlyphs"
             >内部</text>
             <text
+              id="internalEnText"
               class="ui-text internal-en"
               x="1320"
               y="298"
@@ -364,6 +375,8 @@
 
     <div class="hud-group" role="group" aria-label="View Angle">
       <button type="button" class="hud-pill" id="btnViewToggle" title="Toggle 3D / 2D view (P)">3D VIEW</button>
+      <button type="button" class="hud-pill" id="btnIphoneMode" title="Appliya iPhone mode (I)">IPHONE</button>
+      <button type="button" class="hud-pill" id="btnIphoneVMode" title="Vertical iPhone mode (V)">IPHONE V</button>
       <button type="button" class="hud-pill" id="btnBlinkToggle" title="Toggle colon pulse (C)">SOLID :</button>
       <button type="button" class="hud-pill" id="btnTimerMode" title="Emergency Countdown Timer (E)">TIMER</button>
     </div>
@@ -397,9 +410,9 @@
   </nav>
 
   <div class="hud-hint" id="hudHint" aria-hidden="true">
-    T: Theme &nbsp;·&nbsp; P: 3D/2D &nbsp;·&nbsp; E: Emergency Timer &nbsp;·&nbsp; Space: Hold/Start &nbsp;·&nbsp; R: Reset &nbsp;·&nbsp; M: SFX &nbsp;·&nbsp; F: Full
+    T: Theme &nbsp;·&nbsp; P: 3D/2D &nbsp;·&nbsp; I: iPhone &nbsp;·&nbsp; V: Vertical &nbsp;·&nbsp; E: Timer &nbsp;·&nbsp; Space: Hold/Start &nbsp;·&nbsp; F: Full
   </div>
 
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>
