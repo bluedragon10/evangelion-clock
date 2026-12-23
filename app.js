@@ -103,11 +103,55 @@
 
   const digitEls = [];
 
+  const panelPlane = document.getElementById('panelPlane');
+
   // ==========================================================================
-  // VIEWPORT SCALING (keeps exact 16:9 homography pixel-locked at any size)
+  // VIEWPORT SCALING (exact 16:9 homography in 3D/2D; full-bleed edge-to-edge
+  // steep wide-angle portrait fit in vertical iPhone mode)
   // ==========================================================================
   function fitVirtualFrame() {
-    const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    if (prefs.view === 'iphone-v') {
+      virtualFrame.style.transform = '';
+      const cw = document.documentElement.clientWidth || vw;
+      const ch = document.documentElement.clientHeight || vh;
+      const isPortrait = ch >= cw;
+      const persp = Math.round(Math.max(cw, ch) * 1.18);
+      virtualFrame.style.perspective = `${persp}px`;
+
+      const rot = 'rotate(-90deg) rotateY(-25deg) rotateX(1.2deg)';
+      const baseSx = 0.5;
+      const baseSy = 0.5;
+      panelPlane.style.transform = `translate(-50%, -50%) ${rot} scale(${baseSx}, ${baseSy})`;
+      const r = panelPlane.getBoundingClientRect();
+
+      // Leave zero wasted vertical margin; keep slight 2% horizontal breathing room
+      // so all 4 STOP/SLOW/NORMAL/RACING buttons stay completely visible on real iPhones.
+      const targetH = ch * 0.99;
+      const targetW = isPortrait ? cw * 0.97 : Math.min(cw, ch * 0.54);
+      const sx = baseSx * (targetH / Math.max(1, r.height));
+      const sy = baseSy * (targetW / Math.max(1, r.width));
+
+      // Two-pass centering to compensate for perspective foreshortening
+      let dx = 0;
+      let dy = 0;
+      for (let i = 0; i < 2; i++) {
+        panelPlane.style.transform =
+          `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) ${rot} scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        const ri = panelPlane.getBoundingClientRect();
+        dx += (cw / 2) - (ri.left + ri.width / 2);
+        dy += (ch / 2) - (ri.top + ri.height / 2);
+      }
+      panelPlane.style.transform =
+        `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) ${rot} scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      return;
+    }
+
+    virtualFrame.style.perspective = '';
+    panelPlane.style.transform = '';
+    const scale = Math.min(vw / 1600, vh / 900);
     virtualFrame.style.transform = `scale(${scale.toFixed(6)})`;
   }
 
@@ -822,6 +866,8 @@
       internalEnText.textContent = 'INTERNAL';
       internalEnText.setAttribute('textLength', '176');
     }
+
+    fitVirtualFrame();
   }
 
   function applyLabel() {
