@@ -66,7 +66,12 @@
   const hudDock = document.getElementById('hudDock');
   const hudHint = document.getElementById('hudHint');
 
+  const internalBox = document.getElementById('internalBox');
+  const internalJpText = document.getElementById('internalJpText');
+  const internalEnText = document.getElementById('internalEnText');
   const btnViewToggle = document.getElementById('btnViewToggle');
+  const btnIphoneMode = document.getElementById('btnIphoneMode');
+  const btnIphoneVMode = document.getElementById('btnIphoneVMode');
   const btnBlinkToggle = document.getElementById('btnBlinkToggle');
   const btnTimerMode = document.getElementById('btnTimerMode');
   const timerCustomInput = document.getElementById('timerCustomInput');
@@ -725,6 +730,8 @@
     const v = params.get('view');
     if (v === '3d') merged.view = '3d';
     if (v === '2d' || v === 'flat') merged.view = '2d';
+    if (v === 'iphone') merged.view = 'iphone';
+    if (v === 'iphone-v' || v === 'vertical') merged.view = 'iphone-v';
 
     const l = params.get('label');
     if (l === 'eva' || l === 'military') merged.label = l;
@@ -789,11 +796,32 @@
   }
 
   function applyView() {
-    const is2d = prefs.view === '2d' || prefs.view === 'flat';
-    prefs.view = is2d ? '2d' : '3d';
+    if (prefs.view === 'flat') prefs.view = '2d';
+    if (prefs.view !== '3d' && prefs.view !== '2d' && prefs.view !== 'iphone' && prefs.view !== 'iphone-v') {
+      prefs.view = '3d';
+    }
+    const is2d = prefs.view === '2d';
+    const isIphone = prefs.view === 'iphone';
+    const isIphoneV = prefs.view === 'iphone-v';
+    const isAnyIphone = isIphone || isIphoneV;
     htmlEl.setAttribute('data-view', prefs.view);
+
     btnViewToggle.textContent = is2d ? '2D VIEW' : '3D VIEW';
     btnViewToggle.classList.toggle('is-active', is2d);
+    btnIphoneMode.classList.toggle('is-active', isIphone);
+    btnIphoneVMode.classList.toggle('is-active', isIphoneV);
+
+    if (isAnyIphone) {
+      internalJpText.textContent = '解除';
+      internalJpText.setAttribute('textLength', '172');
+      internalEnText.textContent = 'DEACTIVATE';
+      internalEnText.setAttribute('textLength', '176');
+    } else {
+      internalJpText.textContent = '内部';
+      internalJpText.setAttribute('textLength', '172');
+      internalEnText.textContent = 'INTERNAL';
+      internalEnText.setAttribute('textLength', '176');
+    }
   }
 
   function applyLabel() {
@@ -898,6 +926,18 @@
     applyView();
   }
 
+  function toggleIphoneMode() {
+    prefs.view = prefs.view === 'iphone' ? '3d' : 'iphone';
+    savePrefs();
+    applyView();
+  }
+
+  function toggleIphoneVMode() {
+    prefs.view = prefs.view === 'iphone-v' ? '3d' : 'iphone-v';
+    savePrefs();
+    applyView();
+  }
+
   function toggleLabel() {
     prefs.label = prefs.label === 'eva' ? 'military' : 'eva';
     savePrefs();
@@ -918,15 +958,45 @@
     }
   }
 
+  function showHud() {
+    if (htmlEl.classList.contains('hud-hidden')) return;
+    clearTimeout(hudFadeTimer);
+    hudDock.classList.add('is-visible');
+    hudHint.classList.add('is-visible');
+  }
+
+  function hideHud() {
+    clearTimeout(hudFadeTimer);
+    if (hudDock.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') {
+      return;
+    }
+    hudDock.classList.remove('is-visible');
+    hudHint.classList.remove('is-visible');
+  }
+
   function showHudBriefly(duration = 2500) {
     if (htmlEl.classList.contains('hud-hidden')) return;
     hudDock.classList.add('is-visible');
     hudHint.classList.add('is-visible');
     clearTimeout(hudFadeTimer);
     hudFadeTimer = setTimeout(() => {
-      hudDock.classList.remove('is-visible');
-      hudHint.classList.remove('is-visible');
+      if (!hudDock.matches(':hover')) {
+        hideHud();
+      }
     }, duration);
+  }
+
+  function isPointerNearMenu(e) {
+    if (hudDock.contains(e.target)) return true;
+    const rect = hudDock.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      return (
+        e.clientY >= rect.top - 32 &&
+        e.clientX >= rect.left - 36 &&
+        e.clientX <= rect.right + 36
+      );
+    }
+    return window.innerHeight - e.clientY <= 110;
   }
 
   function bindEvents() {
@@ -948,6 +1018,29 @@
     btnViewToggle.addEventListener('click', () => {
       toggleView();
       showHudBriefly();
+    });
+
+    btnIphoneMode.addEventListener('click', () => {
+      toggleIphoneMode();
+      showHudBriefly();
+    });
+
+    btnIphoneVMode.addEventListener('click', () => {
+      toggleIphoneVMode();
+      showHudBriefly();
+    });
+
+    // Clicking DEACTIVATE / 解除 in either iPhone mode disarms active RACING/EMERGENCY alert
+    internalBox.addEventListener('click', () => {
+      if (prefs.view !== 'iphone' && prefs.view !== 'iphone-v') return;
+      if (appMode === 'timer') {
+        resetTimer();
+        if (mode === 'racing') mode = 'normal';
+        htmlEl.setAttribute('data-mode', mode);
+        syncTimerUi();
+      } else if (mode === 'racing') {
+        setMode('normal');
+      }
     });
 
     btnBlinkToggle.addEventListener('click', () => {
@@ -1034,6 +1127,12 @@
       } else if (key === 'p') {
         toggleView();
         showHudBriefly();
+      } else if (key === 'i') {
+        toggleIphoneMode();
+        showHudBriefly();
+      } else if (key === 'v') {
+        toggleIphoneVMode();
+        showHudBriefly();
       } else if (key === 'l') {
         toggleLabel();
         showHudBriefly();
@@ -1070,8 +1169,30 @@
       }
     });
 
-    window.addEventListener('pointermove', () => showHudBriefly(2200));
-    window.addEventListener('touchstart', () => showHudBriefly(3400), { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      if (isPointerNearMenu(e)) {
+        showHud();
+      } else {
+        hideHud();
+      }
+    });
+
+    document.addEventListener('pointerleave', hideHud);
+    hudDock.addEventListener('pointerleave', (e) => {
+      if (!isPointerNearMenu(e)) hideHud();
+    });
+    timerCustomInput.addEventListener('blur', () => {
+      if (!hudDock.matches(':hover')) hideHud();
+    });
+
+    window.addEventListener('touchstart', (e) => {
+      if (isPointerNearMenu(e.touches ? e.touches[0] : e)) {
+        showHudBriefly(3600);
+      } else {
+        hideHud();
+      }
+    }, { passive: true });
   }
 
   // BOOT
