@@ -105,6 +105,52 @@ html[data-view="flat"] .panel-plane {
   transform: matrix3d(1, 0, 0, 0, 0, 1.03926097, 0, 0, 0, 0, 1, 0, 0, 37.4134, 0, 1);
 }
 
+/* Appliya iPhone 3G/3GS mode matching the uploaded picture:
+   vibrant orange→yellow→lime gradient, 解除 / DEACTIVATE badge, bold red hazard
+   stripes, towering tight digits, and steep dramatic wide-angle 3D perspective.
+   Supports both horizontal (iphone) and vertical portrait (iphone-v) views. */
+html[data-view="iphone"][data-theme="amber"],
+html[data-view="iphone-v"][data-theme="amber"] {
+  --frame-url: url(#iphoneFrameGrad);
+  --accent: #FFEA00;
+  --accent-bright: #FFF566;
+  --hazard: #FF2E1E;
+  --rivet-outer: #7BFF5C;
+  --rivet-tray: #FFE600;
+  --racing-fill: #F52E1E;
+  --btn-stroke: #FFEA00;
+}
+
+html[data-view="iphone"] .virtual-frame,
+html[data-view="iphone-v"] .virtual-frame {
+  perspective: 720px;
+  perspective-origin: 50% 50%;
+}
+
+html[data-view="iphone"] .panel-plane {
+  transform-origin: 54% 50%;
+  transform: translate3d(-135px, 28px, -120px) rotateY(-24deg) rotateX(1.5deg) rotateZ(-1.4deg) scale(0.92, 1.02);
+}
+
+/* Vertical portrait iPhone mode matching the uploaded photo's upright orientation:
+   解除 / DEACTIVATE at top-left, buttons running along the right edge,
+   active timer bar at bottom-left, towering digits centered vertically. */
+html[data-view="iphone-v"] .panel-plane {
+  transform-origin: 50% 50%;
+  transform: translate3d(0px, 78px, -40px) rotate(-90deg) rotateY(-20deg) rotateX(1deg) scale(0.48, 0.64);
+}
+
+html[data-view="iphone"] #internalBox,
+html[data-view="iphone-v"] #internalBox {
+  cursor: pointer;
+}
+
+html[data-view="iphone"] .active-digits,
+html[data-view="iphone-v"] .active-digits {
+  transform-origin: 1050px 556px;
+  transform: scale(1.0, 1.06);
+}
+
 .eva-svg {
   position: absolute;
   top: -36px;
@@ -504,7 +550,8 @@ html[data-theme="red"] .hud-dock {
 
 .hud-dock.is-visible,
 .hud-dock:hover,
-.hud-dock:focus-within {
+.hud-dock:has(input:focus),
+.hud-dock:has(:focus-visible) {
   opacity: 1;
   pointer-events: auto;
 }
@@ -572,6 +619,12 @@ html.hud-hidden .hud-hint {
 
 .hud-hint.is-visible {
   opacity: 1;
+}
+
+@media (max-width: 960px) {
+  .hud-hint {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
