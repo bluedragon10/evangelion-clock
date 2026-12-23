@@ -1,4 +1,4 @@
-# Evangelion Military Clock
+# Evangelion Clock
 
 A zero-dependency HTML/CSS/SVG recreation of the NERV **Active Time Remaining** panel showing live **24-hour military time**, complete with both **3D** and full-bleed **2D** views, **Amber** and **Red** themes, and an Appliya *Evangelion vol.2: Clock*-style **EMERGENCY** countdown timer.
 
